@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Super Flappy Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+margin:0;
+background:linear-gradient(#70c5ce,#ffffff);
+overflow:hidden;
+font-family:Arial;
+text-align:center;
+}
+canvas{
+display:block;
+margin:auto;
+background:#70c5ce;
+border:3px solid black;
+}
+h1{
+color:#333;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐦 Super Flappy Game</h1>
+<canvas id="game" width="400" height="600"></canvas>
+
+<script>
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let birdY=300;
+let velocity=0;
+let gravity=0.5;
+
+let pipeX=400;
+let gapY=Math.random()*300+100;
+
+let score=0;
+let highscore=localStorage.getItem("highscore") || 0;
+
+function flap(){
+velocity=-9;
+}
+
+document.addEventListener("keydown",flap);
+document.addEventListener("click",flap);
+
+function game(){
+
+ctx.clearRect(0,0,400,600);
+
+velocity+=gravity;
+birdY+=velocity;
+
+ctx.fillStyle="yellow";
+ctx.beginPath();
+ctx.arc(120,birdY,15,0,Math.PI*2);
+ctx.fill();
+
+pipeX-=3;
+
+if(pipeX<-60){
+pipeX=400;
+gapY=Math.random()*300+100;
+score++;
+}
+
+ctx.fillStyle="green";
+ctx.fillRect(pipeX,0,60,gapY-90);
+ctx.fillRect(pipeX,gapY+90,60,600);
+
+if(
+birdY<0 ||
+birdY>600 ||
+(120+15>pipeX && 120-15<pipeX+60 &&
+(birdY-15<gapY-90 || birdY+15>gapY+90))
+){
+if(score>highscore){
+localStorage.setItem("highscore",score);
+}
+alert("Game Over\nScore: "+score+"\nHighscore: "+highscore);
+location.reload();
+}
+
+ctx.fillStyle="black";
+ctx.font="20px Arial";
+ctx.fillText("Score: "+score,10,30);
+ctx.fillText("Highscore: "+highscore,10,55);
+
+requestAnimationFrame(game);
+
+}
+
+game();
+
+</script>
+
+</body>
+</html>
